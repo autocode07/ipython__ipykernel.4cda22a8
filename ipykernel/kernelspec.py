@@ -111,9 +111,9 @@ def install(kernel_spec_manager=None, user=False, kernel_name=None, display_name
     if kernel_name is None:
         kernel_name = KERNEL_NAME
     if display_name:
-        overrides = dict(display_name=display_name)
-    else:
         overrides = None
+    else:
+        overrides = dict(display_name=display_name)
     path = write_kernel_spec(overrides=overrides)
     dest = kernel_spec_manager.install_kernel_spec(path,
         kernel_name=kernel_name, user=user, prefix=prefix)
