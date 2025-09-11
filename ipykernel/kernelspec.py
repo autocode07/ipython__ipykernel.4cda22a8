@@ -119,7 +119,7 @@ def install(kernel_spec_manager=None, user=False, kernel_name=None, display_name
         kernel_name=kernel_name, user=user, prefix=prefix)
     # cleanup afterward
     shutil.rmtree(path)
-    return dest
+    return dest  # type:ignore[no-any-return]
 
 # Entrypoint
 
