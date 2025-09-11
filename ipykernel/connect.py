@@ -8,6 +8,7 @@ from __future__ import absolute_import
 import json
 import sys
 from subprocess import Popen, PIPE
+from typing import Any, Dict
 
 from IPython.core.profiledir import ProfileDir
 from IPython.paths import get_ipython_dir
