@@ -55,6 +55,7 @@ def get_kernel_dict():
         'argv': make_ipkernel_cmd(),
         'display_name': 'Python %i' % sys.version_info[0],
         'language': 'python',
+        "metadata": {"debugger": _is_debugpy_available},
     }
 
 
