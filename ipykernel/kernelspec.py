@@ -67,16 +67,35 @@ def write_kernel_spec(path=None, overrides=None):
     The path to the kernelspec is always returned.
     """
     if path is None:
-        path = os.path.join(tempfile.mkdtemp(suffix='_kernels'), KERNEL_NAME)
+        path = tempfile.mkdtemp(suffix='_kernels')
     
-    # stage resources
-    shutil.copytree(RESOURCES, path)
-    # write kernel.json
+    # Create the directory if it doesn't exist
+    if not os.path.exists(path):
+        os.makedirs(path)
+    
+    # Get the base kernel specification
     kernel_dict = get_kernel_dict()
+    
+    # Apply any overrides
     if overrides:
         kernel_dict.update(overrides)
-    with open(pjoin(path, 'kernel.json'), 'w') as f:
-        json.dump(kernel_dict, f, indent=1)
+    
+    # Write the kernel.json file
+    kernel_json_path = pjoin(path, 'kernel.json')
+    with open(kernel_json_path, 'w') as f:
+        json.dump(kernel_dict, f, indent=2)
+    
+    # Copy resources if they exist
+    if os.path.exists(RESOURCES):
+        for item in os.listdir(RESOURCES):
+            src = pjoin(RESOURCES, item)
+            dst = pjoin(path, item)
+            if os.path.isfile(src):
+                shutil.copy2(src, dst)
+            elif os.path.isdir(src):
+                if os.path.exists(dst):
+                    shutil.rmtree(dst)
+                shutil.copytree(src, dst)
     
     return path
 
@@ -111,9 +130,9 @@ def install(kernel_spec_manager=None, user=False, kernel_name=None, display_name
     if kernel_name is None:
         kernel_name = KERNEL_NAME
     if display_name:
-        overrides = dict(display_name=display_name)
-    else:
         overrides = None
+    else:
+        overrides = dict(display_name=display_name)
     path = write_kernel_spec(overrides=overrides)
     dest = kernel_spec_manager.install_kernel_spec(path,
         kernel_name=kernel_name, user=user, prefix=prefix)
