@@ -67,16 +67,35 @@ def write_kernel_spec(path=None, overrides=None):
     The path to the kernelspec is always returned.
     """
     if path is None:
-        path = os.path.join(tempfile.mkdtemp(suffix='_kernels'), KERNEL_NAME)
+        path = tempfile.mkdtemp(suffix='_kernels')
     
-    # stage resources
-    shutil.copytree(RESOURCES, path)
-    # write kernel.json
+    # Create the directory if it doesn't exist
+    if not os.path.exists(path):
+        os.makedirs(path)
+    
+    # Get the base kernel dictionary
     kernel_dict = get_kernel_dict()
+    
+    # Apply overrides if provided
     if overrides:
         kernel_dict.update(overrides)
-    with open(pjoin(path, 'kernel.json'), 'w') as f:
-        json.dump(kernel_dict, f, indent=1)
+    
+    # Write kernel.json
+    kernel_json_path = pjoin(path, 'kernel.json')
+    with open(kernel_json_path, 'w') as f:
+        json.dump(kernel_dict, f, indent=2)
+    
+    # Copy resources if they exist
+    if os.path.exists(RESOURCES):
+        for item in os.listdir(RESOURCES):
+            src = pjoin(RESOURCES, item)
+            dst = pjoin(path, item)
+            if os.path.isdir(src):
+                if os.path.exists(dst):
+                    shutil.rmtree(dst)
+                shutil.copytree(src, dst)
+            else:
+                shutil.copy2(src, dst)
     
     return path
 
